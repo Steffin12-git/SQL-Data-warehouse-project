@@ -1,108 +1,85 @@
-# Data Warehouse and Analytics Project
+# SQL Server Data Warehouse
 
-Welcome to the **Data Warehouse and Analytics Project** repository! 🚀  
-This project demonstrates a comprehensive data warehousing and analytics solution, from building a data warehouse to generating actionable insights. Designed as a portfolio project, it highlights industry best practices in data engineering and analytics.
+A data warehouse project in SQL Server that brings sales data from a CRM system and an ERP system into one place.
 
----
-## 🏗️ Data Architecture
-
-The data architecture for this project follows Medallion Architecture **Bronze**, **Silver**, and **Gold** layers:
-![Data Architecture](docs/data_architecture.png)
-
-1. **Bronze Layer**: Stores raw data as-is from the source systems. Data is ingested from CSV Files into SQL Server Database.
-2. **Silver Layer**: This layer includes data cleansing, standardization, and normalization processes to prepare data for analysis.
-3. **Gold Layer**: Houses business-ready data modeled into a star schema required for reporting and analytics.
-
----
-## 📖 Project Overview
-
-This project involves:
-
-1. **Data Architecture**: Designing a Modern Data Warehouse Using Medallion Architecture **Bronze**, **Silver**, and **Gold** layers.
-2. **ETL Pipelines**: Extracting, transforming, and loading data from source systems into the warehouse.
-3. **Data Modeling**: Developing fact and dimension tables optimized for analytical queries.
-4. **Analytics & Reporting**: Creating SQL-based reports and dashboards for actionable insights.
-
-🎯 This repository is an excellent resource for professionals and students looking to showcase expertise in:
-- SQL Development
-- Data Architect
-- Data Engineering  
-- ETL Pipeline Developer  
-- Data Modeling  
-- Data Analytics  
+**Status: in progress.** The raw data (Bronze) layer is built. The cleaned (Silver) and reporting (Gold) layers are planned.
 
 ---
 
-## 🛠️ Important Links & Tools:
+## 🏗️ Architecture
 
-Everything is for Free!
-- **[Datasets](datasets/):** Access to the project dataset (csv files).
-- **[SQL Server Express](https://www.microsoft.com/en-us/sql-server/sql-server-downloads):** Lightweight server for hosting your SQL database.
-- **[SQL Server Management Studio (SSMS)](https://learn.microsoft.com/en-us/sql/ssms/download-sql-server-management-studio-ssms?view=sql-server-ver16):** GUI for managing and interacting with databases.
-- **[Git Repository](https://github.com/):** Set up a GitHub account and repository to manage, version, and collaborate on your code efficiently.
-- **[DrawIO](https://www.drawio.com/):** Design data architecture, models, flows, and diagrams.
-- **[Notion](https://www.notion.com/templates/sql-data-warehouse-project):** Get the Project Template from Notion
-- **[Notion Project Steps](https://thankful-pangolin-2ca.notion.site/SQL-Data-Warehouse-Project-16ed041640ef80489667cfe2f380b269?pvs=4):** Access to All Project Phases and Tasks.
+The project follows the Medallion Architecture, where data moves through three layers:
 
----
+| Layer | Purpose | Status |
+| --- | --- | --- |
+| **Bronze** | Raw data, exactly as received from the source files | Built |
+| **Silver** | Cleaned data in the same formats everywhere | Planned |
+| **Gold** | Star schema for customer, product and sales reports | Planned |
 
-## 🚀 Project Requirements
-
-### Building the Data Warehouse (Data Engineering)
-
-#### Objective
-Develop a modern data warehouse using SQL Server to consolidate sales data, enabling analytical reporting and informed decision-making.
-
-#### Specifications
-- **Data Sources**: Import data from two source systems (ERP and CRM) provided as CSV files.
-- **Data Quality**: Cleanse and resolve data quality issues prior to analysis.
-- **Integration**: Combine both sources into a single, user-friendly data model designed for analytical queries.
-- **Scope**: Focus on the latest dataset only; historization of data is not required.
-- **Documentation**: Provide clear documentation of the data model to support both business stakeholders and analytics teams.
+Diagrams: [Data architecture](doc/Data%20Architecture.drawio) and [data flow](doc/data_flow_daigram.drawio). Open them with [draw.io](https://www.drawio.com/).
 
 ---
 
-### BI: Analytics & Reporting (Data Analysis)
+## ✅ What Is Built
 
-#### Objective
-Develop SQL-based analytics to deliver detailed insights into:
-- **Customer Behavior**
-- **Product Performance**
-- **Sales Trends**
+- **Database setup:** one script creates the `DataWarehouse` database and a schema for each layer.
+- **Raw tables:** six tables for customer, product, sales, location and category data.
+- **Load procedure:** `bronze.load_bronze` empties and reloads all six tables from CSV files with `BULK INSERT`, prints the time each load takes and reports errors.
 
-These insights empower stakeholders with key business metrics, enabling strategic decision-making.  
+The six source files hold more than 116,000 records:
 
-For more details, refer to [docs/requirements.md](docs/requirements.md).
+| Source | Files |
+| --- | --- |
+| CRM | `cust_info.csv`, `prd_info.csv`, `sales_details.csv` |
+| ERP | `CUST_AZ12.csv`, `LOC_A101.csv`, `PX_CAT_G1V2.csv` |
+
+---
+
+## ▶️ How to Run
+
+You need [SQL Server Express](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) and SQL Server Management Studio.
+
+> ⚠️ **Warning:** The first script deletes any existing database with the name `DataWarehouse`, then creates it again.
+
+1. Run `script/init_database.sql.sql`.
+2. Run `script/bronze/bronze_layer_table_creation.sql` in the `DataWarehouse` database.
+3. In `script/bronze/bronze_layer_data_insert_stored_procedure.sql`, change the file paths to your own folder. Then run the script.
+4. Load the data:
+
+```sql
+EXEC bronze.load_bronze;
+```
+
+---
+
+## 🔜 Next Steps
+
+- Build the Silver layer: fix data quality problems and use standard formats.
+- Build the Gold layer: fact and dimension tables in a star schema.
+- Add data quality tests.
+- Write SQL analysis of customers, products and sales trends.
+
+---
 
 ## 📂 Repository Structure
+
 ```
-data-warehouse-project/
-│
-├── datasets/                           # Raw datasets used for the project (ERP and CRM data)
-│
-├── docs/                               # Project documentation and architecture details
-│   ├── etl.drawio                      # Draw.io file shows all different techniquies and methods of ETL
-│   ├── data_architecture.drawio        # Draw.io file shows the project's architecture
-│   ├── data_catalog.md                 # Catalog of datasets, including field descriptions and metadata
-│   ├── data_flow.drawio                # Draw.io file for the data flow diagram
-│   ├── data_models.drawio              # Draw.io file for data models (star schema)
-│   ├── naming-conventions.md           # Consistent naming guidelines for tables, columns, and files
-│
-├── scripts/                            # SQL scripts for ETL and transformations
-│   ├── bronze/                         # Scripts for extracting and loading raw data
-│   ├── silver/                         # Scripts for cleaning and transforming data
-│   ├── gold/                           # Scripts for creating analytical models
-│
-├── tests/                              # Test scripts and quality files
-│
-├── README.md                           # Project overview and instructions
-├── LICENSE                             # License information for the repository
-├── .gitignore                          # Files and directories to be ignored by Git
-└── requirements.txt                    # Dependencies and requirements for the project
+SQL-Data-warehouse-project/
+├── dataset/        # CRM and ERP source files (CSV)
+├── doc/            # Architecture, data flow and requirements
+├── images/         # Reference diagrams
+├── script/         # Database setup and Bronze layer scripts
+├── test/           # Reserved for data quality tests
+├── LICENSE
+└── README.md
 ```
+
 ---
 
+## 🙌 Acknowledgment
+
+The project plan follows the [SQL Data Warehouse project template on Notion](https://www.notion.com/templates/sql-data-warehouse-project).
 
 ## 🛡️ License
 
-This project is licensed under the [MIT License](LICENSE). You are free to use, modify, and share this project with proper attribution.
+This project is licensed under the [MIT License](LICENSE).
